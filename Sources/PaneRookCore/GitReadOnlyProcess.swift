@@ -27,6 +27,8 @@ final class GitReadOnlyProcess: @unchecked Sendable {
 
     func run(_ arguments: [String], in directory: URL) -> Data? {
         guard directory.isFileURL, !isCancelled else { return nil }
+        let path = directory.path
+        guard path.hasPrefix("/"), !path.contains("\0") else { return nil }
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("PaneRook-git-" + UUID().uuidString)
         do {
             try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: false,
@@ -39,8 +41,8 @@ final class GitReadOnlyProcess: @unchecked Sendable {
             defer { try? output.close() }
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-            process.currentDirectoryURL = directory
-            process.arguments = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+            // Let Git handle directory changes, including folders that disappear before launch.
+            process.arguments = ["-C", path, "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
                                  "-c", "core.untrackedCache=false"] + arguments
             var environment = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("GIT_") }
             environment["LC_ALL"] = "C"
