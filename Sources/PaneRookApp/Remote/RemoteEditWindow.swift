@@ -32,7 +32,7 @@ final class RemoteEditWindow: NSWindowController, NSTableViewDataSource, NSTable
         let scroll = NSScrollView(); scroll.documentView = table; scroll.hasVerticalScroller = true
         let notice = NSTextField(wrappingLabelWithString: "Im Editor speichern, dann hier Hochladen wählen. Änderungen werden nach kurzer Ruhezeit erkannt. Vorherige Serverversionen bleiben als .PaneRookEdit-….backup erhalten. FTP kann bestehende Dateien nicht sicher ersetzen.")
         notice.font = .systemFont(ofSize: 12); notice.textColor = .secondaryLabelColor
-        detail.isSelectable = true; detail.font = .systemFont(ofSize: 11); detail.maximumNumberOfLines = 6
+        detail.isSelectable = true; AppStyle.styleHint(detail); detail.maximumNumberOfLines = 6
         let folder = NSButton(title: "Arbeitskopien im Finder", target: self, action: #selector(revealFolder))
         let buttons = [(open, "remoteEdit.open", #selector(openFile)), (upload, "remoteEdit.upload", #selector(uploadFile)),
                        (cancel, "remoteEdit.cancel", #selector(cancelUpload)), (stop, "remoteEdit.stop", #selector(stopWatching)),
@@ -41,17 +41,18 @@ final class RemoteEditWindow: NSWindowController, NSTableViewDataSource, NSTable
             button.target = self; button.action = action; AppStyle.configureButton(button); ContextCommands.configure(button, id: id)
         }
         let footer = NSStackView(views: [folder, NSView(), open, upload]); footer.spacing = 8
+        AppStyle.markPrimary(upload)
         let secondary = NSStackView(views: [NSView(), stop, cancel]); secondary.spacing = 8
         let layout = NSStackView(views: [notice, scroll, detail, secondary, footer])
         layout.orientation = .vertical; layout.alignment = .leading; layout.spacing = 12
-        layout.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        layout.edgeInsets = AppStyle.windowInsets
         layout.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(layout)
         NSLayoutConstraint.activate([
             layout.leadingAnchor.constraint(equalTo: panel.contentView!.leadingAnchor), layout.trailingAnchor.constraint(equalTo: panel.contentView!.trailingAnchor),
             layout.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), layout.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
             scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 130)
         ])
-        for view in [notice, scroll, detail, secondary, footer] { view.widthAnchor.constraint(equalTo: layout.widthAnchor, constant: -32).isActive = true }
+        for view in [notice, scroll, detail, secondary, footer] { view.widthAnchor.constraint(equalTo: layout.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)).isActive = true }
         panel.initialFirstResponder = table
         panel.onCancel = { [weak self] in self?.close() }
         panel.configureCommands(scope: .remoteEdit) { [weak self] id in
@@ -100,8 +101,8 @@ final class RemoteEditWindow: NSWindowController, NSTableViewDataSource, NSTable
         let session = sessions[row]
         let status = pending.contains(ObjectIdentifier(session)) && !session.snapshot.isBusy ? "Upload wartet …" : session.snapshot.message
         let text = tableColumn?.identifier.rawValue == "status" ? status.components(separatedBy: "\n").first! : session.identity.host + session.identity.path
-        let field = NSTextField(labelWithString: text); field.lineBreakMode = .byTruncatingMiddle
-        field.toolTip = text; field.font = .systemFont(ofSize: 12)
+        let field = AppStyle.tableLabel(text)
+        field.toolTip = text
         return field
     }
     @objc private func openFile() { if let selected { onOpen?(selected) } }

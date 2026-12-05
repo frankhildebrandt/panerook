@@ -43,8 +43,7 @@ enum ToolUI {
         stack.spacing = 8
         for (label, control) in rows {
             if !label.isEmpty {
-                let title = NSTextField(labelWithString: label)
-                title.font = .systemFont(ofSize: 12)
+                let title = AppStyle.fieldLabel(label)
                 stack.addArrangedSubview(title)
                 control.setAccessibilityLabel(label)
             }
@@ -111,7 +110,7 @@ final class TextResultWindow: NSWindowController {
         panel.center()
         let root = NSStackView()
         root.orientation = .vertical; root.spacing = 8
-        root.edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false
         panel.contentView = AppStyle.background()
         panel.contentView!.addSubview(root)
@@ -131,7 +130,7 @@ final class TextResultWindow: NSWindowController {
         text.textContainer?.widthTracksTextView = true
         scroll.documentView = text
         root.addArrangedSubview(scroll)
-        scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -24).isActive = true
+        scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)).isActive = true
         let footer = NSStackView(views: [status, NSView(), stop])
         footer.spacing = 12
         status.font = .systemFont(ofSize: 11)

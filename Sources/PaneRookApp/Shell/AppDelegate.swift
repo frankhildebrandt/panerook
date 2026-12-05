@@ -34,6 +34,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         window.toolbarStyle = .unified
         window.minSize = NSSize(width: 850, height: 460)
         window.contentViewController = commander
+        // Assigning the controller shrinks the window to its fitting size; restore the
+        // intended first-launch size before a saved frame (if any) is applied.
+        window.setContentSize(NSSize(width: 1180, height: 760))
         window.toolbar = commander.makeToolbar()
         if !window.setFrameUsingName("PaneRook.MainWindow") { window.center() }
         window.setFrameAutosaveName("PaneRook.MainWindow")

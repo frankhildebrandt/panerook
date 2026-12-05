@@ -324,8 +324,7 @@ final class NetworkBrowserView: NSView, NSTableViewDataSource, NSTableViewDelega
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let item = rows[row]
-        let field = NSTextField(labelWithString: tableColumn?.identifier.rawValue == "kind" ? item.kind : item.name)
-        field.font = .systemFont(ofSize: 12); field.lineBreakMode = .byTruncatingMiddle
+        let field = AppStyle.tableLabel(tableColumn?.identifier.rawValue == "kind" ? item.kind : item.name)
         field.toolTip = item.volume?.path ?? item.service?.name
         return field
     }

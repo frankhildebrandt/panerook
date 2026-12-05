@@ -54,10 +54,9 @@ final class ConnectionEditorDialog: NSWindowController {
         panel.contentView = AppStyle.background(material: .sheet)
         let stack = NSStackView()
         stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 10
-        stack.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+        stack.edgeInsets = AppStyle.dialogInsets
         func row(_ title: String, _ control: NSView) -> NSView {
-            let label = NSTextField(labelWithString: title)
-            label.font = .systemFont(ofSize: 12)
+            let label = AppStyle.fieldLabel(title)
             label.widthAnchor.constraint(equalToConstant: 110).isActive = true
             control.setAccessibilityLabel(title)
             let row = NSStackView(views: [label, control]); row.spacing = 10
@@ -88,11 +87,14 @@ final class ConnectionEditorDialog: NSWindowController {
         if purpose == .connection {
             remember.target = self; remember.action = #selector(rememberChanged)
             remember.toolTip = "Speichert die Verbindungsdaten ohne Passwort."
-            stack.addArrangedSubview(remember)
+            // Align the option with the input column instead of the captions.
+            let indent = NSView(); indent.widthAnchor.constraint(equalToConstant: 110).isActive = true
+            let rememberRow = NSStackView(views: [indent, remember]); rememberRow.spacing = 10
+            stack.addArrangedSubview(rememberRow)
         }
-        notice.font = .systemFont(ofSize: 11); notice.textColor = .secondaryLabelColor
+        AppStyle.styleHint(notice)
         stack.addArrangedSubview(notice)
-        errorLabel.font = .systemFont(ofSize: 12); errorLabel.textColor = .systemRed
+        AppStyle.styleError(errorLabel)
         errorLabel.setAccessibilityLabel("Fehler bei der Verbindung")
         errorLabel.isHidden = archiveError == nil
         errorLabel.stringValue = archiveError ?? ""
@@ -102,7 +104,7 @@ final class ConnectionEditorDialog: NSWindowController {
         for button in [cancel, submit] { AppStyle.configureButton(button) }
         ContextCommands.configure(cancel, id: "dialog.cancel")
         ContextCommands.configure(submit, id: "dialog.accept")
-        let buttons = NSStackView(); buttons.spacing = 10
+        let buttons = NSStackView(); buttons.spacing = AppStyle.buttonSpacing
         var keyViews: [NSView] = purpose == .connection ? [preset] : [protocolPicker]
         keyViews += [name, host, port, user, password, identity, path]
         if purpose == .connection { keyViews.append(remember) }
@@ -119,7 +121,7 @@ final class ConnectionEditorDialog: NSWindowController {
             field.cell?.isScrollable = true
             field.cell?.sendsActionOnEndEditing = false
             field.target = self; field.action = #selector(confirm(_:))
-            field.heightAnchor.constraint(greaterThanOrEqualToConstant: 27).isActive = true
+            field.heightAnchor.constraint(greaterThanOrEqualToConstant: AppStyle.fieldHeight).isActive = true
         }
         for view in stack.arrangedSubviews { view.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true }
         stack.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(stack)

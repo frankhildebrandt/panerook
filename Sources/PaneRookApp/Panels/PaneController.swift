@@ -142,6 +142,7 @@ final class PaneController: NSViewController, NSTableViewDataSource, NSTableView
     private var historySourceLabel: String?
     private var iconsVisible = true
     private var summaryVisible = true
+    private var fittedListingWidth: CGFloat = 0
     private var highlights: [(pattern: String, color: NSColor)] = []
     private var summaryHeight: NSLayoutConstraint?
     var mode: PanelMode { get { state.mode } set { state.mode = newValue } }
@@ -235,13 +236,12 @@ final class PaneController: NSViewController, NSTableViewDataSource, NSTableView
         up.controlSize = .small
         up.toolTip = "Übergeordneter Ordner"
 
-        AppStyle.configureField(pathField)
+        AppStyle.configurePathField(pathField)
         pathField.placeholderString = "Pfad"
         pathField.toolTip = "Pfad eingeben"
         pathField.target = self
         pathField.action = #selector(pathEntered)
         pathField.delegate = self
-        pathField.cell?.isScrollable = true
         pathField.setAccessibilityLabel("\(label): Ordnerpfad")
 
         availableSpace.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
@@ -380,6 +380,13 @@ final class PaneController: NSViewController, NSTableViewDataSource, NSTableView
     override func viewDidLayout() {
         super.viewDidLayout()
         updateGitBarLayout()
+        // Fit the name column to the visible width so size and date stay readable
+        // in narrow panels instead of being pushed behind a horizontal scroller.
+        let width = listing.contentView.bounds.width
+        if width > 0, abs(width - fittedListingWidth) > 0.5 {
+            fittedListingWidth = width
+            table.sizeToFit()
+        }
     }
 
     override func viewDidAppear() {

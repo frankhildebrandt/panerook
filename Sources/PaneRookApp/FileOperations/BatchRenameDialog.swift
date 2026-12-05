@@ -345,8 +345,8 @@ final class BatchRenameDialog: NSWindowController, NSTextFieldDelegate, NSTableV
         let id = tableColumn?.identifier.rawValue
         let text = id == "old" ? source.lastPathComponent : id == "new" ? name :
             (previewPlan == nil ? "Prüfen" : source.lastPathComponent.utf8.elementsEqual(name.utf8) ? "Unverändert" : "Umbenennen")
-        let field = NSTextField(labelWithString: text)
-        field.lineBreakMode = .byTruncatingMiddle
+        let field = AppStyle.tableLabel(text)
+        if id == "status", previewPlan != nil, text == "Unverändert" { field.textColor = .secondaryLabelColor }
         field.toolTip = id == "new" ? source.deletingLastPathComponent().appendingPathComponent(name).path : source.path
         return field
     }

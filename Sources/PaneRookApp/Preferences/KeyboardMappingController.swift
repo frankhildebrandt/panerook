@@ -211,9 +211,7 @@ final class KeyboardMappingController: NSWindowController, NSWindowDelegate, NST
         case "default": text = command.defaultBinding?.label ?? "—"
         default: text = command.title
         }
-        let label = NSTextField(labelWithString: text)
-        label.lineBreakMode = .byTruncatingTail
-        label.font = .systemFont(ofSize: 12)
+        let label = AppStyle.tableLabel(text, truncation: .byTruncatingTail)
         if tableColumn?.identifier.rawValue == "binding", registry.bindings[command.id] == nil {
             label.textColor = .secondaryLabelColor
         }

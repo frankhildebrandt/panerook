@@ -194,7 +194,7 @@ final class GitWorkspace: NSWindowController, NSWindowDelegate, NSTableViewDataS
     }
     private func button(_ title: String, _ action: Selector) -> NSButton {
         let control = NSButton(title: title, target: self, action: action)
-        AppStyle.configureButton(control); control.controlSize = .small
+        AppStyle.configureButton(control)
         let ids = ["stage": "git.stage", "unstage": "git.unstage", "commit": "git.commit", "toggleWatch": "git.watch",
                    "newBranch": "git.branch.new", "switchBranch": "git.branch.switch", "reload": "git.refresh",
                    "checkoutCommit": "git.checkout", "showHistoricFile": "git.historicFile", "saveStash": "git.stash.save",
@@ -343,9 +343,8 @@ final class GitWorkspace: NSWindowController, NSWindowDelegate, NSTableViewDataS
         } else {
             let stash = visibleStashes[row]; value = first ? stash.id : stash.subject
         }
-        let label = NSTextField(labelWithString: value)
-        label.font = first ? .monospacedSystemFont(ofSize: 11, weight: .regular) : .systemFont(ofSize: 12)
-        label.lineBreakMode = .byTruncatingMiddle
+        let label = AppStyle.tableLabel(value)
+        if first { label.font = .monospacedSystemFont(ofSize: 11, weight: .regular) }
         return label
     }
     private static let dateFormatter: DateFormatter = {

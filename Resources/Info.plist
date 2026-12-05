@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
     <key>CFBundleName</key><string>PaneRook</string>
+    <key>CFBundleDevelopmentRegion</key><string>de</string>
+    <key>CFBundleLocalizations</key><array><string>de</string></array>
     <key>CFBundleDisplayName</key><string>PaneRook</string>
     <key>CFBundleIdentifier</key><string>de.frankhildebrandt.panerook</string>
     <key>CFBundleExecutable</key><string>PaneRook</string>
