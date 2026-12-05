@@ -140,10 +140,14 @@ enum ContextCommands {
         if let button = view as? NSButton, button.identifier?.rawValue == id { return button }
         return view.subviews.compactMap { button(in: $0, id: id) }.first
     }
+    /// Buttons that complete their window's main task and are drawn as its default action.
+    private static let primaryIDs: Set<String> = ["dialog.accept", "connections.connect", "sync.execute"]
+
     static func configure(_ button: NSButton, id: String) {
         // Events are dispatched against the current mapping by the window monitor.
         button.keyEquivalent = ""
         button.identifier = NSUserInterfaceItemIdentifier(id)
         if let binding = binding(for: id) { button.toolTip = button.title + " · " + binding.label }
+        if primaryIDs.contains(id) { AppStyle.markPrimary(button) }
     }
 }

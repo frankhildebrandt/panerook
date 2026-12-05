@@ -31,8 +31,11 @@ struct ListingPresentation {
         if let anchor, let row = entries.firstIndex(where: { $0.url.standardizedFileURL == anchor }) {
             point.y = table.rect(ofRow: row).minY + offset
         }
-        point.y = max(0, min(point.y, table.bounds.height - scroll.contentView.bounds.height))
-        scroll.contentView.scroll(to: point)
-        scroll.reflectScrolledClipView(scroll.contentView)
+        // Let the clip view clamp: with a floating header its topmost origin is negative,
+        // and clamping to zero would hide the first row ("..") underneath the header.
+        let clip = scroll.contentView
+        point = clip.constrainBoundsRect(NSRect(origin: point, size: clip.bounds.size)).origin
+        clip.scroll(to: point)
+        scroll.reflectScrolledClipView(clip)
     }
 }

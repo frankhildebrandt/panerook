@@ -58,6 +58,7 @@ final class DirectorySyncWindow: NSWindowController, NSWindowDelegate, NSTableVi
         left.stringValue = (fromRight ? rightURL : leftURL).path
         right.stringValue = (fromRight ? leftURL : rightURL).path
         left.setAccessibilityLabel("Quellordner"); right.setAccessibilityLabel("Zielordner")
+        for field in [left, right] { AppStyle.configurePathField(field) }
         deletion.target = self; deletion.action = #selector(optionsChanged)
         exclusions.placeholderString = "*.tmp; .git; build; Unterordner/cache"
         exclusions.toolTip = "Mit Semikolon getrennte Shell-Muster (*, ?, […]); Groß-/Kleinschreibung beachten. Ohne / gilt ein Muster für Namen auf jeder Ebene. Ausgeschlossene Ordner werden nicht betreten."
@@ -114,14 +115,14 @@ final class DirectorySyncWindow: NSWindowController, NSWindowDelegate, NSTableVi
         status.font = .systemFont(ofSize: 12); status.setContentCompressionResistancePriority(.required, for: .vertical)
         let root = NSStackView(views: [locations, options, exclusionsRow, profileRow, profileManagement, scroll, status, footer])
         root.orientation = .vertical; root.alignment = .leading; root.spacing = 12
-        root.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(root)
         NSLayoutConstraint.activate([
             root.leadingAnchor.constraint(equalTo: panel.contentView!.leadingAnchor), root.trailingAnchor.constraint(equalTo: panel.contentView!.trailingAnchor),
             root.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), root.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
             scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 150)
         ])
-        for view in [locations, options, exclusionsRow, profileRow, profileManagement, scroll, status, footer] { view.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -40).isActive = true }
+        for view in [locations, options, exclusionsRow, profileRow, profileManagement, scroll, status, footer] { view.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)).isActive = true }
         panel.initialFirstResponder = preview
         panel.onCancel = { [weak self] in self?.closeSync() }
         panel.configureCommands(scope: .results) { [weak self] id in self?.performCommand(id) ?? false }
@@ -289,7 +290,7 @@ final class DirectorySyncWindow: NSWindowController, NSWindowDelegate, NSTableVi
             let checkbox = NSButton(checkboxWithTitle: "", target: self, action: #selector(toggle(_:)))
             checkbox.tag = row; checkbox.state = selection.contains(action.id) ? .on : .off; checkbox.isEnabled = action.isSelectable && !busy
             checkbox.setAccessibilityLabel("\(action.kind.label): \(action.id)")
-            return checkbox
+            return AppStyle.tableCell(centering: checkbox, leading: 6)
         }
         let text: String
         switch tableColumn?.identifier.rawValue {
@@ -297,7 +298,7 @@ final class DirectorySyncWindow: NSWindowController, NSWindowDelegate, NSTableVi
         case "bytes": text = ByteCountFormatter.string(fromByteCount: action.bytes, countStyle: .file)
         default: text = action.relativePath.isEmpty ? "(Stammordner)" : action.relativePath
         }
-        let field = NSTextField(labelWithString: text); field.lineBreakMode = .byTruncatingMiddle; field.toolTip = text
+        let field = AppStyle.tableLabel(text); field.toolTip = text
         if !action.isSelectable { field.textColor = .secondaryLabelColor }
         return field
     }

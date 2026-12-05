@@ -388,6 +388,7 @@ private final class TaskQueueWindow: NSWindowController, NSTableViewDataSource, 
     private let cancel = NSButton(title: "Abbrechen", target: nil, action: nil)
     private let clear = NSButton(title: "Beendete entfernen", target: nil, action: nil)
     private let status = NSTextField(labelWithString: "")
+    private let empty = NSTextField(labelWithString: "Keine laufenden oder beendeten Aufgaben")
     private var snapshots: [BackgroundTaskSnapshot] = []
 
     init() {
@@ -413,12 +414,15 @@ private final class TaskQueueWindow: NSWindowController, NSTableViewDataSource, 
         status.font = .systemFont(ofSize: 11); status.textColor = .secondaryLabelColor
         let footer = NSStackView(views: [status, NSView(), clear, discard, resume, cancel, open]); footer.spacing = 8
         let root = NSStackView(views: [scroll, footer]); root.orientation = .vertical; root.alignment = .leading; root.spacing = 10
-        root.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(root)
+        empty.font = .systemFont(ofSize: 13); empty.textColor = .secondaryLabelColor
+        empty.translatesAutoresizingMaskIntoConstraints = false; scroll.addSubview(empty)
         NSLayoutConstraint.activate([
             root.leadingAnchor.constraint(equalTo: panel.contentView!.leadingAnchor), root.trailingAnchor.constraint(equalTo: panel.contentView!.trailingAnchor),
             root.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), root.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
-            scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -20), footer.widthAnchor.constraint(equalTo: scroll.widthAnchor)
+            scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)), footer.widthAnchor.constraint(equalTo: scroll.widthAnchor),
+            empty.centerXAnchor.constraint(equalTo: scroll.centerXAnchor), empty.centerYAnchor.constraint(equalTo: scroll.centerYAnchor)
         ])
         panel.onCancel = { [weak self] in self?.close() }; panel.initialFirstResponder = table
         panel.configureCommands(scope: .tasks) { [weak self] id in
@@ -438,6 +442,7 @@ private final class TaskQueueWindow: NSWindowController, NSTableViewDataSource, 
     func update(_ snapshots: [BackgroundTaskSnapshot]) {
         let selected = selectedTask?.id
         self.snapshots = snapshots; table.reloadData()
+        empty.isHidden = !snapshots.isEmpty
         if let selected, let row = snapshots.firstIndex(where: { $0.id == selected }) {
             table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         } else if !snapshots.isEmpty { table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false) }
@@ -469,10 +474,10 @@ private final class TaskQueueWindow: NSWindowController, NSTableViewDataSource, 
             if bar.isIndeterminate { bar.startAnimation(nil) }
             bar.toolTip = task.error ?? progressText(task.progress)
             bar.setAccessibilityLabel("\(task.title): \(progressText(task.progress))")
-            return bar
+            return AppStyle.tableCell(centering: bar, leading: 4, fillsWidth: true)
         }
         let text = tableColumn?.identifier.rawValue == "state" ? task.state.label + (task.canResume ? " · fortsetzbar" : "") : task.title
-        let field = NSTextField(labelWithString: text); field.font = .systemFont(ofSize: 12); field.lineBreakMode = .byTruncatingMiddle
+        let field = AppStyle.tableLabel(text)
         field.toolTip = task.error ?? task.detail
         return field
     }

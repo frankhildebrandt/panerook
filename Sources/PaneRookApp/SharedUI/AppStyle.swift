@@ -51,6 +51,105 @@ enum AppStyle {
             button.borderShape = .capsule
         }
     }
+
+    /// Dialog shortcuts are dispatched by the mapping monitor, so accept buttons carry no
+    /// key equivalent. Tint them instead so every dialog still shows its primary action.
+    static func markPrimary(_ button: NSButton) {
+        button.bezelColor = ThemeManager.accentColor
+        if #available(macOS 26.0, *) { button.tintProminence = .primary }
+    }
+
+    /// Paths keep their meaningful end (the folder name) visible when space runs out.
+    /// The field editor still scrolls horizontally while the path is being edited.
+    static func configurePathField(_ field: NSTextField) {
+        configureField(field)
+        field.usesSingleLineMode = true
+        field.cell?.wraps = false
+        field.cell?.isScrollable = false
+        field.lineBreakMode = .byTruncatingHead
+    }
+
+    // MARK: Shared dialog metrics
+
+    static let dialogInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+    static let windowInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+    static let fieldHeight: CGFloat = 28
+    static let buttonSpacing: CGFloat = 10
+
+    /// The caption above or beside a form control.
+    static func fieldLabel(_ title: String) -> NSTextField {
+        let label = NSTextField(labelWithString: title)
+        label.font = .systemFont(ofSize: 12, weight: .medium)
+        return label
+    }
+
+    /// Secondary explanatory text below a control or in a footer.
+    static func hint(_ text: String) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        styleHint(label)
+        return label
+    }
+
+    static func styleHint(_ label: NSTextField) {
+        label.font = .systemFont(ofSize: 11)
+        label.textColor = .secondaryLabelColor
+    }
+
+    static func styleError(_ label: NSTextField) {
+        label.font = .systemFont(ofSize: 12)
+        label.textColor = .systemRed
+    }
+
+    /// The prominent subject line at the top of a dialog.
+    static func headline(_ text: String) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.font = .systemFont(ofSize: 15, weight: .semibold)
+        return label
+    }
+
+    /// Plain text cell for tool tables. It draws vertically centered in rows of any height
+    /// and is still an `NSTextField`, so callers keep reading `stringValue` directly.
+    static func tableLabel(_ text: String, truncation: NSLineBreakMode = .byTruncatingMiddle) -> NSTextField {
+        let field = TableLabel(labelWithString: text)
+        field.font = .systemFont(ofSize: 12)
+        field.lineBreakMode = truncation
+        return field
+    }
+
+    /// Centers a fixed-size control (checkbox, progress bar) vertically within a table row.
+    static func tableCell(centering control: NSView, leading: CGFloat = 0, fillsWidth: Bool = false) -> NSTableCellView {
+        let cell = NSTableCellView()
+        control.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(control)
+        var constraints = [
+            control.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+            control.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: leading)
+        ]
+        if fillsWidth { constraints.append(control.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -leading)) }
+        NSLayoutConstraint.activate(constraints)
+        return cell
+    }
+}
+
+final class TableLabel: NSTextField {
+    override class var cellClass: AnyClass? {
+        get { VerticallyCenteredTextFieldCell.self }
+        set {}
+    }
+}
+
+/// Single-line label cell that centers its text instead of pinning it to the top edge.
+final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        var result = super.drawingRect(forBounds: rect)
+        guard let font else { return result }
+        let lineHeight = ceil(font.ascender - font.descender + font.leading)
+        if lineHeight < result.height {
+            result.origin.y += floor((result.height - lineHeight) / 2)
+            result.size.height = lineHeight
+        }
+        return result
+    }
 }
 
 /// Tints native materials without interfering with their content or hit testing.

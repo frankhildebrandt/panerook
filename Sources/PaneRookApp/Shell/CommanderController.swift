@@ -185,8 +185,8 @@ final class CommanderController: NSViewController, NSToolbarDelegate {
         taskStatusButton.target = self
         taskStatusButton.action = #selector(showTaskQueue)
         taskStatusButton.identifier = .init("tasks.status")
-        taskStatusButton.controlSize = .small
         AppStyle.configureButton(taskStatusButton)
+        taskStatusButton.controlSize = .small
         statusBar.addArrangedSubview(taskStatusButton)
         statusBar.identifier = .init("tasks.statusBar")
         tasks.onChange = { [weak self] in self?.updateTaskStatus() }

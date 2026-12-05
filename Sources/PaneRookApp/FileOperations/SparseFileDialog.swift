@@ -29,19 +29,16 @@ final class SparseFileDialog: NSWindowController {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
-        let path = NSTextField(labelWithString: directory.path)
-        path.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        path.textColor = .secondaryLabelColor
-        path.lineBreakMode = .byTruncatingMiddle
+        stack.edgeInsets = AppStyle.dialogInsets
+        let headline = AppStyle.headline("Sparse-Datei erstellen")
+        stack.addArrangedSubview(headline)
+        let path = AppStyle.hint("In: \(directory.path)")
+        path.maximumNumberOfLines = 1
+        path.lineBreakMode = .byTruncatingHead
         path.toolTip = directory.path
         stack.addArrangedSubview(path)
         stack.setCustomSpacing(14, after: path)
-        func label(_ title: String) -> NSTextField {
-            let field = NSTextField(labelWithString: title)
-            field.font = .systemFont(ofSize: 12, weight: .medium)
-            return field
-        }
+        let label = AppStyle.fieldLabel
         stack.addArrangedSubview(label("Name"))
         stack.addArrangedSubview(name)
         stack.addArrangedSubview(label("Logische Größe"))
@@ -59,12 +56,11 @@ final class SparseFileDialog: NSWindowController {
             AppStyle.configureField(field)
             field.cell?.isScrollable = true
             field.cell?.sendsActionOnEndEditing = false
-            field.heightAnchor.constraint(greaterThanOrEqualToConstant: 28).isActive = true
+            field.heightAnchor.constraint(greaterThanOrEqualToConstant: AppStyle.fieldHeight).isActive = true
             field.target = self
             field.action = #selector(confirm(_:))
         }
-        errorLabel.textColor = .systemRed
-        errorLabel.font = .systemFont(ofSize: 12)
+        AppStyle.styleError(errorLabel)
         errorLabel.setAccessibilityLabel("Fehler beim Erstellen")
         errorLabel.isHidden = true
         stack.addArrangedSubview(errorLabel)
@@ -74,7 +70,7 @@ final class SparseFileDialog: NSWindowController {
         ContextCommands.configure(cancel, id: "dialog.cancel")
         ContextCommands.configure(create, id: "dialog.accept")
         let buttons = NSStackView(views: [NSView(), cancel, create])
-        buttons.spacing = 10
+        buttons.spacing = AppStyle.buttonSpacing
         stack.addArrangedSubview(buttons)
         name.nextKeyView = size
         size.nextKeyView = unit

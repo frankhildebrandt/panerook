@@ -240,12 +240,12 @@ private final class InspectionResultsWindow: NSWindowController, NSWindowDelegat
         for button in [reveal, panelize, closeButton] { AppStyle.configureButton(button) }
         let footer = NSStackView(views: [spinner, self.status, NSView(), panelize, reveal, closeButton]); footer.spacing = 8
         let root = NSStackView(views: [scroll, footer]); root.orientation = .vertical; root.alignment = .leading; root.spacing = 10
-        root.edgeInsets = NSEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(root)
         NSLayoutConstraint.activate([
             root.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), root.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
             root.leadingAnchor.constraint(equalTo: panel.contentView!.leadingAnchor), root.trailingAnchor.constraint(equalTo: panel.contentView!.trailingAnchor),
-            scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -20), footer.widthAnchor.constraint(equalTo: scroll.widthAnchor)
+            scroll.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)), footer.widthAnchor.constraint(equalTo: scroll.widthAnchor)
         ])
         panel.onCancel = { [weak self] in self?.closeResults() }
         panel.initialFirstResponder = table
@@ -272,8 +272,8 @@ private final class InspectionResultsWindow: NSWindowController, NSWindowDelegat
     func windowWillClose(_ notification: Notification) { cancellation.cancel() }
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        let field = NSTextField(labelWithString: tableColumn?.identifier.rawValue == "status" ? rows[row].status : rows[row].path)
-        field.font = .systemFont(ofSize: 12); field.lineBreakMode = .byTruncatingMiddle; field.toolTip = field.stringValue
+        let field = AppStyle.tableLabel(tableColumn?.identifier.rawValue == "status" ? rows[row].status : rows[row].path)
+        field.toolTip = field.stringValue
         return field
     }
 }
@@ -301,12 +301,12 @@ private final class FileComparisonWindow: NSWindowController, NSWindowDelegate {
         detail.font = .systemFont(ofSize: 11); detail.textColor = .secondaryLabelColor; detail.lineBreakMode = .byTruncatingMiddle
         status.font = .systemFont(ofSize: 12, weight: .medium)
         let root = NSStackView(views: [status, detail, split]); root.orientation = .vertical; root.alignment = .leading; root.spacing = 6
-        root.edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(root)
         NSLayoutConstraint.activate([
             root.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), root.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
             root.leadingAnchor.constraint(equalTo: panel.contentView!.leadingAnchor), root.trailingAnchor.constraint(equalTo: panel.contentView!.trailingAnchor),
-            split.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -24), detail.widthAnchor.constraint(equalTo: split.widthAnchor)
+            split.widthAnchor.constraint(equalTo: root.widthAnchor, constant: -(AppStyle.windowInsets.left + AppStyle.windowInsets.right)), detail.widthAnchor.constraint(equalTo: split.widthAnchor)
         ])
         split.setPosition(488, ofDividerAt: 0)
         panel.onCancel = { [weak self] in self?.cancellation.cancel(); self?.close() }

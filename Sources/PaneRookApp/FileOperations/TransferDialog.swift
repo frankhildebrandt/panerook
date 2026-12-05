@@ -28,21 +28,11 @@ final class TransferDialog: NSWindowController {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 20, right: 24)
-        func label(_ title: String) -> NSTextField {
-            let label = NSTextField(labelWithString: title)
-            label.font = .systemFont(ofSize: 12, weight: .semibold)
-            return label
-        }
-        func hint(_ title: String) -> NSTextField {
-            let label = NSTextField(wrappingLabelWithString: title)
-            label.font = .systemFont(ofSize: 12)
-            label.textColor = .secondaryLabelColor
-            return label
-        }
-        let selection = NSTextField(wrappingLabelWithString: sources.count == 1
+        stack.edgeInsets = AppStyle.dialogInsets
+        let label = AppStyle.fieldLabel
+        let hint = AppStyle.hint
+        let selection = AppStyle.headline(sources.count == 1
             ? sources[0].lastPathComponent : "\(sources.count) ausgewählte Einträge")
-        selection.font = .systemFont(ofSize: 18, weight: .semibold)
         selection.maximumNumberOfLines = 2
         selection.lineBreakMode = .byTruncatingMiddle
         let parents = Set(sources.map { $0.deletingLastPathComponent().path })
@@ -52,25 +42,24 @@ final class TransferDialog: NSWindowController {
         source.lineBreakMode = .byTruncatingMiddle
         stack.addArrangedSubview(selection)
         stack.addArrangedSubview(source)
-        stack.setCustomSpacing(16, after: source)
+        stack.setCustomSpacing(14, after: source)
         stack.addArrangedSubview(label("Quellmaske"))
         mask.setAccessibilityLabel("Quellmaske")
         mask.toolTip = "Filtert die Auswahl: * für alle, z. B. *.txt oder Bild?.png."
         stack.addArrangedSubview(mask)
-        stack.addArrangedSubview(label("Nach"))
+        stack.addArrangedSubview(label("Zielpfad"))
         destination.stringValue = destinationDirectory.path + (destinationDirectory.path == "/" ? "" : "/")
         destination.setAccessibilityLabel("Zielpfad")
         destination.toolTip = "Ordner oder neuer Name für einen Eintrag. Relative Pfade gelten ab dem Quellordner."
         stack.addArrangedSubview(destination)
         stack.addArrangedSubview(hint("Bei bestehenden Zielen fragt PaneRook während des Auftrags nach: Überspringen, beide behalten, ersetzen oder Ordner zusammenführen."))
 
-        errorLabel.textColor = .systemRed
-        errorLabel.font = .systemFont(ofSize: 12)
+        AppStyle.styleError(errorLabel)
         errorLabel.isHidden = true
         errorLabel.setAccessibilityLabel("Fehler im Kopierdialog")
         stack.addArrangedSubview(errorLabel)
         let buttons = NSStackView()
-        buttons.spacing = 10
+        buttons.spacing = AppStyle.buttonSpacing
         buttons.addArrangedSubview(NSView())
         let cancel = NSButton(title: "Abbrechen", target: self, action: #selector(cancel(_:)))
         AppStyle.configureButton(cancel)
@@ -82,15 +71,15 @@ final class TransferDialog: NSWindowController {
         buttons.addArrangedSubview(submit)
         stack.addArrangedSubview(buttons)
         for child in stack.arrangedSubviews {
-            child.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48).isActive = true
+            child.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -(AppStyle.dialogInsets.left + AppStyle.dialogInsets.right)).isActive = true
         }
+        AppStyle.configureField(mask)
+        mask.cell?.isScrollable = true
+        AppStyle.configurePathField(destination)
         for field in [mask, destination] {
-            AppStyle.configureField(field)
-            field.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
-            field.cell?.isScrollable = true
             field.target = self
             field.action = #selector(confirm(_:))
-            field.heightAnchor.constraint(greaterThanOrEqualToConstant: 30).isActive = true
+            field.heightAnchor.constraint(greaterThanOrEqualToConstant: AppStyle.fieldHeight).isActive = true
         }
         mask.nextKeyView = destination
         destination.nextKeyView = cancel

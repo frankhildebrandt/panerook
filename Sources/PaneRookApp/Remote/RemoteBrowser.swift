@@ -95,9 +95,9 @@ final class RemoteBrowser: NSViewController, RemotePanelContent, NSTableViewData
             AppStyle.configureButton(button); button.isBordered = false; button.controlSize = .small
             button.widthAnchor.constraint(equalToConstant: 24).isActive = true
         }
-        AppStyle.configureField(pathField)
+        AppStyle.configurePathField(pathField)
         pathField.placeholderString = "Pfad"; pathField.target = self; pathField.action = #selector(pathEntered)
-        pathField.delegate = self; pathField.cell?.isScrollable = true
+        pathField.delegate = self
         pathField.setAccessibilityLabel(displayName + ": Ordnerpfad")
         pathField.toolTip = displayName
         pathField.setContentHuggingPriority(.defaultLow, for: .horizontal)

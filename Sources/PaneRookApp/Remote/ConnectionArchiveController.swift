@@ -60,7 +60,7 @@ final class ConnectionArchiveController: NSWindowController, NSTableViewDataSour
             scroll.leadingAnchor.constraint(equalTo: content.leadingAnchor), scroll.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             empty.centerXAnchor.constraint(equalTo: content.centerXAnchor), empty.centerYAnchor.constraint(equalTo: content.centerYAnchor)
         ])
-        errorLabel.font = .systemFont(ofSize: 12); errorLabel.textColor = .systemRed; errorLabel.isHidden = true
+        AppStyle.styleError(errorLabel); errorLabel.isHidden = true
         errorLabel.setAccessibilityLabel("Fehler im Verbindungsarchiv")
         let new = NSButton(title: "Neu …", target: self, action: #selector(newBookmark))
         ContextCommands.configure(new, id: "connections.new")
@@ -74,11 +74,11 @@ final class ConnectionArchiveController: NSWindowController, NSTableViewDataSour
         ContextCommands.configure(connect, id: "connections.connect")
         let close = NSButton(title: "Schließen", target: self, action: #selector(closeArchive(_:)))
         ContextCommands.configure(close, id: "dialog.cancel")
-        for button in [new, edit, remove, undo, connect, close] { AppStyle.configureButton(button); button.controlSize = .small }
+        for button in [new, edit, remove, undo, connect, close] { AppStyle.configureButton(button) }
         let footer = NSStackView(views: [new, edit, remove, undo, NSView(), close, connect]); footer.spacing = 8
         let root = NSStackView(views: [filter, content, errorLabel, footer])
         root.orientation = .vertical; root.alignment = .leading; root.spacing = 10
-        root.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        root.edgeInsets = AppStyle.windowInsets
         root.translatesAutoresizingMaskIntoConstraints = false; panel.contentView!.addSubview(root)
         NSLayoutConstraint.activate([
             root.topAnchor.constraint(equalTo: panel.contentView!.topAnchor), root.bottomAnchor.constraint(equalTo: panel.contentView!.bottomAnchor),
@@ -200,8 +200,7 @@ final class ConnectionArchiveController: NSWindowController, NSTableViewDataSour
         case "server": value = ConnectionEditorDialog.address(bookmark)
         default: value = bookmark.name
         }
-        let field = NSTextField(labelWithString: value)
-        field.font = .systemFont(ofSize: 12); field.lineBreakMode = .byTruncatingMiddle
+        let field = AppStyle.tableLabel(value)
         field.toolTip = value + "\n" + bookmark.path
         return field
     }
