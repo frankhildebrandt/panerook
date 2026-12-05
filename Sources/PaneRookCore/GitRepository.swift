@@ -284,6 +284,10 @@ public struct GitRepository: Sendable {
     private struct Output { let output: String; let error: String; let status: Int32 }
     private static func execute(in directory: URL, arguments: [String], acceptingFailure: Bool = false,
                                 timeout: TimeInterval = 30, limit: Int = 8 * 1024 * 1024) throws -> Output {
+        let path = directory.path
+        guard directory.isFileURL, path.hasPrefix("/"), !path.contains("\0") else {
+            throw GitError("Git benötigt einen gültigen lokalen Ordnerpfad.")
+        }
         let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("PaneRook-git-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         defer { try? FileManager.default.removeItem(at: temporary) }
@@ -293,12 +297,12 @@ public struct GitRepository: Sendable {
         defer { try? stdout.close(); try? stderr.close() }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-        process.currentDirectoryURL = directory
         // Limit literal pathspecs to commands that consume user-selected paths.
         // `stash -u` internally uses Git's :(top) pathspec when cleaning saved
         // untracked files, which a global literal flag would silently disable.
         let literalPaths = ["add", "restore", "rm", "log", "diff", "show"].contains(arguments.first ?? "")
-        process.arguments = (literalPaths ? ["--literal-pathspecs"] : [])
+        // Git reports a failed directory change through its exit status.
+        process.arguments = ["-C", path] + (literalPaths ? ["--literal-pathspecs"] : [])
             + ["-c", "color.ui=false", "-c", "core.quotepath=false", "-c", "core.pager=cat"] + arguments
         var environment = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("GIT_") }
         environment["GIT_TERMINAL_PROMPT"] = "0"; environment["GIT_ASKPASS"] = "/usr/bin/false"

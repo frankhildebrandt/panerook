@@ -4,12 +4,13 @@ import { release, repository, version } from '../data/site';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const documentation = `${base}/dokumentation/`;
+const panelsImage = { image: 'releases/0.4.3/panels.png', width: 2360, height: 1520 };
 const features = [
   {
     number: '01', tag: 'DATEIEN & NAVIGATION', title: 'Zwei Panels. Ein Arbeitsfluss.',
     description: 'Quellordner links, Zielordner rechts. Halte mehrere Orte als Tabs offen und finde beide Tabgruppen über einen benannten Arbeitsbereich wieder.',
-    details: ['Mit Tab das Panel wechseln, mit F5 kopieren und mit F6 verschieben.', 'Mit ⌘T neue Tabs öffnen; beide Tabgruppen als Projekt speichern.', 'Quick Look, Schnellansicht und Dateiinfos helfen bei der Auswahl.'],
-    image: 'releases/0.4.1/panels.png', width: 4112, height: 2466, alt: 'PaneRook mit zwei nativen Dateipanels, Pfadzeilen und der Funktionstastenleiste.',
+    details: ['Mit Tab das Panel wechseln, mit F5 kopieren und mit F6 verschieben.', 'Mit ⌘T neue Tabs öffnen und beide Tabgruppen als Projekt speichern.', 'Quick Look, Vorschau und Informationen helfen bei der Auswahl.'],
+    ...panelsImage, alt: 'Zwei PaneRook-Dateipanels mit unabhängigen Tabs, Git-Status und Funktionstastenleiste.',
     caption: 'Zwei unabhängige Dateilisten und die wichtigsten Aktionen direkt im Fenster.', anchor: 'arbeitsbereiche', link: 'Tabs & Arbeitsbereiche kennenlernen',
   },
   {
@@ -59,10 +60,10 @@ const shortcuts = [['Tab', 'Panel wechseln'], ['F3', 'Quick Look'], ['F5', 'Kopi
       </div>
       <p class="requirements">Ab macOS 14 · Apple Silicon & Intel</p>
       <figure class="hero-screenshot">
-        <a href={`${base}/screenshots/releases/0.4.1/panels.png`} aria-label="Screenshot der beiden Dateipanels in voller Größe öffnen">
-          <img src={`${base}/screenshots/releases/0.4.1/panels.png`} width="4112" height="2466" alt="PaneRook 0.4.1 mit benanntem Arbeitsbereich Küstenreise und unabhängigen Tabs je Dateipanel." fetchpriority="high" />
+        <a href={`${base}/screenshots/${panelsImage.image}`} aria-label="Screenshot der beiden Dateipanels in voller Größe öffnen">
+          <img src={`${base}/screenshots/${panelsImage.image}`} width={panelsImage.width} height={panelsImage.height} alt="PaneRook 0.4.3 mit dem Arbeitsbereich Küstenreise, unabhängigen Tabs und Git-Status in beiden Panels." fetchpriority="high" />
         </a>
-        <figcaption>PaneRook 0.4.1 auf macOS · Benannter Arbeitsbereich mit Demo-Dateien</figcaption>
+        <figcaption>PaneRook 0.4.3 auf macOS · Arbeitsbereich mit zwei Git-Projekten</figcaption>
       </figure>
       <div class="shortcut-strip" aria-label="Die wichtigsten Tastaturkürzel">
         {shortcuts.map(([key, action]) => <span><kbd>{key}</kbd>{action}</span>)}

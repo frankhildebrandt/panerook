@@ -50,6 +50,24 @@ final class GitRepositoryTests: XCTestCase {
         XCTAssertNotNil(try GitRepository.initialize(in: outside).snapshot())
     }
 
+    func testDiscoveryHandlesInvalidAndRemovedDirectories() throws {
+        let directory = root.appendingPathComponent("folder with spaces", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        let reader = GitRepositoryReader()
+        let expectedRoot = root.resolvingSymlinksInPath().path
+        XCTAssertEqual(try GitRepository.discover(in: directory)?.root.resolvingSymlinksInPath().path, expectedRoot)
+        XCTAssertEqual(reader.repository(containing: directory)?.worktreeRoot.path, expectedRoot)
+
+        try FileManager.default.removeItem(at: directory)
+        let remote = try XCTUnwrap(URL(string: "sftp://example.invalid/repository"))
+        for unavailable in [directory, remote] {
+            XCTAssertThrowsError(try GitRepository.discover(in: unavailable)) { error in
+                XCTAssertTrue(error is GitError)
+            }
+            XCTAssertNil(reader.repository(containing: unavailable))
+        }
+    }
+
     func testLiteralPathsRenamesIgnoredAndDualStatus() throws {
         try initialCommit()
         let repository = try GitRepository(directory: root)
